@@ -1,0 +1,20 @@
+{
+    "tasks": [
+        {
+            "name": "示例任务1 (存在触发)",
+            "image_path": "target_image.png",
+            "condition": "exists",
+            "threshold": 0.8,
+            "enabled": true
+        },
+        {
+            "name": "示例任务2 (消失触发)",
+            "image_path": "loading.png",
+            "condition": "not_exists",
+            "threshold": 0.8,
+            "enabled": false
+        }
+    ],
+    "detection_interval": 1000,
+    "global_alert_sound": "alert.wav"
+}

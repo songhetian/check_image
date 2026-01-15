@@ -1,0 +1,32 @@
+{
+    "target_image_path": "C:/Users/41909/Desktop/aa/Snipaste_2025-12-17_15-08-30.png",
+    "alert_sound_path": "C:/Users/41909/Desktop/logout_tip.mp3",
+    "login_complete_sound_path": "C:/Users/41909/Desktop/login_tip.mp3",
+    "program_icon_coords": [
+        100,
+        100
+    ],
+    "login_button_coords": [
+        500,
+        400
+    ],
+    "login_button_image_path": "C:/Users/41909/Desktop/aa/Snipaste_2025-12-17_15-09-05.png",
+    "detection_interval": 1000,
+    "max_wait_time": 10000,
+    "use_image_recognition_for_login": true,
+    "tasks": [
+        {
+            "name": "图片不存在",
+            "image_path": "C:/Users/41909/Desktop/Snipaste_2026-01-11_16-32-20.png",
+            "condition": "not_exists",
+            "enabled": true,
+            "threshold": 0.8,
+            "sound_path": "C:/Users/41909/Desktop/vo5goy.mp3",
+            "cooldown": 5,
+            "action_script": "wait_until D:\\d\\Snipaste_2026-01-14_15-35-04.png\nwait 3\nclick",
+            "action_type": "none",
+            "action_value": ""
+        }
+    ],
+    "global_alert_sound": "C:/Users/41909/Desktop/vo5goy.mp3"
+}
