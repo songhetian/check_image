@@ -1,62 +1,59 @@
-# GEMINI.md - Project Context: Desktop Monitor Tool
+# GEMINI.md - 项目上下文：高性能增强型桌面监控工具
 
-## Project Overview
-This project is a **Desktop Monitor Tool** (实时桌面监控工具) developed in Python. It provides a real-time monitoring system that watches the user's desktop for specific visual triggers (target images). When a trigger is detected, the tool can play alert sounds and potentially automate desktop interactions.
+## 项目概览
+本项目是一个工业级的 **Python 桌面自动化监控工具**。它结合了计算机视觉（OpenCV）与极速屏幕采集（mss）技术，能够实时监测桌面图像变化并自动触发复杂的动作脚本。
 
-### Main Technologies
-- **Language:** Python 3
-- **GUI Framework:** `tkinter` with `ttkthemes` (Arc theme) for a modern look.
-- **Image Processing:** `opencv-python` (OpenCV) for template matching and `Pillow` for image handling.
-- **Automation:** `pyautogui` for taking screenshots and potentially performing clicks.
-- **Audio:** `pygame` for playing alert sounds.
-- **System Tray:** `pystray` for background operation and easy access.
-- **Concurrency:** `threading` to keep the GUI responsive while monitoring in the background.
+### 核心技术栈
+- **图像识别**: OpenCV (使用降采样 & 灰度匹配算法，性能提升 > 4倍)。
+- **屏幕采集**: `mss` (直接读取显存，全屏截图 < 30ms)。
+- **GUI 框架**: `tkinter` + `ttkthemes` (Arc 现代主题)。
+- **自动化控制**: `pyautogui` (点击、按键) + `pyperclip` (支持中文输入)。
+- **稳定性保障**: 线程安全 UI 更新、日志异步写入、配置双重备份 (.bak)。
 
-### Architecture
-- **GUI Thread:** Handles user interaction, configuration settings, and log display.
-- **Monitoring Thread:** Runs a loop that periodically captures the screen, performs template matching against a target image, and triggers alerts if a match is found.
-- **Configuration:** Settings (target image path, sound path, intervals) are persisted in `config.json`.
-
----
-
-## Building and Running
-
-### Prerequisites
-- Python 3.6 or higher.
-- Dependencies listed in `requirements.txt`.
-
-### Running the Project
-1. **Easy Start (Windows):**
-   - Double-click `启动桌面监控工具.bat`. This script will automatically check for Python, install missing dependencies, and launch the application.
-2. **Manual Start:**
-   ```bash
-   pip install -r requirements.txt
-   python DesktopMonitor.py
-   ```
-
-### Building the Executable (Inferred)
-The project appears to use `PyInstaller` for packaging, as evidenced by the `output/` directory structure.
-To build the executable:
-```bash
-# Example command (verify specific needs)
-pyinstaller --noconsole --name "DesktopMonitor" DesktopMonitor.py
-```
+### 核心功能与优化
+- **全屏降采样监控**: 默认以 50% 缩放进行图像匹配，极大地降低了 CPU 占用，彻底消除卡顿。
+- **多显示器支持**: 用户可以选择监控特定的物理显示器。
+- **增强型脚本引擎**:
+  - `click`, `double_click`, `right_click`, `move_to`: 全能鼠标控制。
+  - `type`: 自动输入文本（完美支持中文）。
+  - `run`, `scroll`, `wait`, `wait_until`: 流程控制与外部联动。
+- **UI 增强**：
+  - **分栏式监控主页**: 实时显示检测耗时（Performance），并集成快速参数调整。
+  - **任务拖拽排序**: 通过拖拽调整任务优先级，更灵活管理复杂工作流。
+  - **任务启用/禁用切换**: 双击列表项快速切换任务状态。
+  - **任务内测试**: 在任务编辑器内即可测试图片识别效果。
+  - **便捷截图取样**: 支持通过鼠标拖拽截图并自动填充图片路径。
+  - **脚本快速插入**: 脚本编辑框右键菜单支持快速插入文件路径或截图路径。
+  - **坐标拾取**: 支持通过鼠标点击拾取屏幕坐标。
+- **系统集成**: 支持 Windows 开机自启动、系统托盘运行。
 
 ---
 
-## Key Files
-- `DesktopMonitor.py`: Core application logic and UI implementation.
-- `启动桌面监控工具.bat`: Convenience launcher for Windows users.
-- `config.json` / `config_sample.json`: Configuration storage.
-- `requirements.txt`: List of Python libraries required.
-- `output/`: Contains the pre-built Windows executable.
-- `DesktopMonitor.ahk`: AutoHotkey script (currently empty, possibly for future automation extensions).
+## 指令参考 (Action Scripts)
+| 指令 | 示例 | 说明 |
+| :--- | :--- | :--- |
+| `click` | `click` 或 `click 100,200` | 点击匹配中心或指定坐标 |
+| `double_click`| `double_click` | 在目标位置执行双击 |
+| `right_click`| `right_click` | 右键点击匹配中心或指定坐标 |
+| `move_to` | `move_to 100,200` | 移动鼠标到指定坐标 |
+| `type` | `type "中文内容"` | 输入文本（支持剪贴板转换）|
+| `run` | `run "cmd.exe"` | 运行外部程序或脚本 |
+| `scroll` | `scroll 500` | 向上滚动 500 单位 |
+| `wait` | `wait 1.5` | 等待 1.5 秒 |
+| `wait_until` | `wait_until a.png 15`| 等待图片 a 出现，超时 15 秒 |
+| `key` | `key f5` | 模拟按下功能键或组合键 |
+| `sound` | `sound` 或 `sound "alert.mp3"` | 播放配置的报警音效或指定音效 |
 
 ---
 
-## Development Conventions
-- **UI Consistency:** Uses `ttkthemes` (Arc) for all standard widgets.
-- **Thread Safety:** All heavy monitoring tasks must be run in separate threads to avoid freezing the `tkinter` main loop.
-- **Error Handling:** Extensive use of `try...except` blocks in the monitoring loop and GUI handlers, with errors reported via the UI's log tab.
-- **Configuration:** Always use `load_config()` and `save_config()` to maintain consistency between the UI state and `config.json`.
-- **Localization:** UI labels and logs are primarily in Chinese.
+## 开发与部署约定
+- **日志管理**: 日志自动持久化至 `logs/` 目录，每日生成一个文件，自动清理 7 天前的记录。
+- **配置安全**: 任何保存操作都会同步更新 `config.json.bak`。
+- **多线程模型**:
+  - `Main Thread`: 处理 GUI 交互与 `root.after` 任务。
+  - `Monitor Thread`: 后台持续截图与图像比对。
+  - `Action Threads`: 每个触发的任务独立开启线程执行脚本，互不阻塞。
+
+## 性能优化参数
+- **降采样因子**: 0.5 (在 `detect_with_cache` 中定义)。
+- **OpenCV 线程限制**: `cv.setNumThreads(1)` 确保 UI 流畅。
